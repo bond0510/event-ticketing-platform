@@ -61,6 +61,19 @@ class ModelTest {
     }
 
     @Test
+    void user_passwordAndRole() {
+        User user = new User();
+        user.setPassword("secret");
+        assertEquals("secret", user.getPassword());
+
+        user.setOrganizer(true);
+        assertEquals("ROLE_ORGANIZER", user.getRole());
+
+        user.setOrganizer(false);
+        assertEquals("ROLE_CUSTOMER", user.getRole());
+    }
+
+    @Test
     void event_gettersSetters() {
         Event event = new Event();
         Venue venue = new Venue("Arena", "Mumbai", "Main St", 500);

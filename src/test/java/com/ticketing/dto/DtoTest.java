@@ -125,4 +125,65 @@ class DtoTest {
         assertEquals(1L, info.getSeatId());
         assertEquals("A1", info.getLabel());
     }
+
+    @Test
+    void loginRequest_gettersSetters() {
+        LoginRequest req = new LoginRequest();
+        req.setEmail("test@example.com");
+        req.setPassword("pass123");
+        assertEquals("test@example.com", req.getEmail());
+        assertEquals("pass123", req.getPassword());
+    }
+
+    @Test
+    void loginRequest_constructor() {
+        LoginRequest req = new LoginRequest("a@b.com", "secret");
+        assertEquals("a@b.com", req.getEmail());
+        assertEquals("secret", req.getPassword());
+    }
+
+    @Test
+    void registerRequest_gettersSetters() {
+        RegisterRequest req = new RegisterRequest();
+        req.setName("Test");
+        req.setEmail("t@e.com");
+        req.setPassword("pass");
+        req.setPhone("123");
+        req.setOrganizer(true);
+        assertEquals("Test", req.getName());
+        assertEquals("t@e.com", req.getEmail());
+        assertEquals("pass", req.getPassword());
+        assertEquals("123", req.getPhone());
+        assertTrue(req.isOrganizer());
+    }
+
+    @Test
+    void registerRequest_constructor() {
+        RegisterRequest req = new RegisterRequest("N", "e@e.com", "p", "ph", false);
+        assertEquals("N", req.getName());
+        assertFalse(req.isOrganizer());
+    }
+
+    @Test
+    void authResponse_gettersSetters() {
+        AuthResponse resp = new AuthResponse();
+        resp.setToken("tok");
+        resp.setTokenType("Bearer");
+        resp.setUserId(1L);
+        resp.setEmail("a@b.com");
+        resp.setRole("ROLE_CUSTOMER");
+        assertEquals("tok", resp.getToken());
+        assertEquals("Bearer", resp.getTokenType());
+        assertEquals(1L, resp.getUserId());
+        assertEquals("a@b.com", resp.getEmail());
+        assertEquals("ROLE_CUSTOMER", resp.getRole());
+    }
+
+    @Test
+    void authResponse_constructor() {
+        AuthResponse resp = new AuthResponse("token", 5L, "e@e.com", "ROLE_ORGANIZER");
+        assertEquals("token", resp.getToken());
+        assertEquals(5L, resp.getUserId());
+        assertEquals("ROLE_ORGANIZER", resp.getRole());
+    }
 }

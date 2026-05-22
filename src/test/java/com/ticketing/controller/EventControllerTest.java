@@ -2,20 +2,21 @@ package com.ticketing.controller;
 
 import com.ticketing.dto.EventResponse;
 import com.ticketing.exception.EventNotFoundException;
-import com.ticketing.exception.GlobalExceptionHandler;
 import com.ticketing.model.Offer;
 import com.ticketing.model.enums.EventStatus;
+import com.ticketing.security.JwtAuthenticationFilter;
+import com.ticketing.security.JwtTokenProvider;
 import com.ticketing.service.EventService;
 import com.ticketing.service.OfferService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(EventController.class)
+@Import({com.ticketing.security.SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenProvider.class})
 class EventControllerTest {
 
     @Autowired

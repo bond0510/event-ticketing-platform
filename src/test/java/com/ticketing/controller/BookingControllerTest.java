@@ -5,12 +5,16 @@ import com.ticketing.dto.BookingRequest;
 import com.ticketing.dto.BookingResponse;
 import com.ticketing.exception.SeatAlreadyBookedException;
 import com.ticketing.model.enums.BookingStatus;
+import com.ticketing.security.JwtAuthenticationFilter;
+import com.ticketing.security.JwtTokenProvider;
 import com.ticketing.service.BookingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -26,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BookingController.class)
+@Import({com.ticketing.security.SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenProvider.class})
 class BookingControllerTest {
 
     @Autowired
@@ -53,6 +58,7 @@ class BookingControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void bookTickets_success() throws Exception {
         BookingRequest request = new BookingRequest(2L, 1L, Arrays.asList(1L, 2L), null);
         when(bookingService.bookTickets(any(BookingRequest.class)))
@@ -68,6 +74,7 @@ class BookingControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void bookTickets_conflict() throws Exception {
         BookingRequest request = new BookingRequest(2L, 1L, Arrays.asList(1L), null);
         when(bookingService.bookTickets(any(BookingRequest.class)))
@@ -80,6 +87,7 @@ class BookingControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void getBooking_success() throws Exception {
         when(bookingService.getBooking(1L)).thenReturn(createBookingResponse());
 
@@ -89,6 +97,7 @@ class BookingControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void cancelBooking_success() throws Exception {
         BookingResponse resp = createBookingResponse();
         resp.setStatus(BookingStatus.CANCELLED);
@@ -100,11 +109,22 @@ class BookingControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void getUserBookings_success() throws Exception {
         when(bookingService.getUserBookings(2L)).thenReturn(List.of(createBookingResponse()));
 
         mockMvc.perform(get("/api/bookings").param("userId", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].bookingId").value(1));
+    }
+
+    @Test
+    void bookTickets_unauthenticated_returns401() throws Exception {
+        BookingRequest request = new BookingRequest(2L, 1L, Arrays.asList(1L, 2L), null);
+
+        mockMvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
     }
 }

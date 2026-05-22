@@ -1,5 +1,6 @@
 package com.ticketing.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,6 +26,9 @@ public class User {
 
     private String phone;
 
+    @JsonIgnore
+    private String password;
+
     private boolean organizer;
 
     public User() {}
@@ -44,6 +48,12 @@ public class User {
     public void setEmail(String email) { this.email = email; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
     public boolean isOrganizer() { return organizer; }
     public void setOrganizer(boolean organizer) { this.organizer = organizer; }
+
+    public String getRole() {
+        return organizer ? "ROLE_ORGANIZER" : "ROLE_CUSTOMER";
+    }
 }

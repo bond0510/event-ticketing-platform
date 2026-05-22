@@ -1,7 +1,7 @@
--- Users
-INSERT INTO users (name, email, phone, organizer) VALUES ('Alice Organizer', 'alice@example.com', '9876543210', true);
-INSERT INTO users (name, email, phone, organizer) VALUES ('Bob Customer', 'bob@example.com', '9876543211', false);
-INSERT INTO users (name, email, phone, organizer) VALUES ('Carol Customer', 'carol@example.com', '9876543212', false);
+-- Users (password: password123 for all users)
+INSERT INTO users (name, email, phone, password, organizer) VALUES ('Alice Organizer', 'alice@example.com', '9876543210', '$2a$12$OCTBBPyDTkEZcBatr.EV.uJdMfXDWP7Qg6GvBMkJvXOjKGfVU3h2q', true);
+INSERT INTO users (name, email, phone, password, organizer) VALUES ('Bob Customer', 'bob@example.com', '9876543211', '$2a$12$OCTBBPyDTkEZcBatr.EV.uJdMfXDWP7Qg6GvBMkJvXOjKGfVU3h2q', false);
+INSERT INTO users (name, email, phone, password, organizer) VALUES ('Carol Customer', 'carol@example.com', '9876543212', '$2a$12$OCTBBPyDTkEZcBatr.EV.uJdMfXDWP7Qg6GvBMkJvXOjKGfVU3h2q', false);
 
 -- Venues
 INSERT INTO venues (name, city, address, total_capacity) VALUES ('Grand Arena', 'Mumbai', '123 Main St, Mumbai', 500);

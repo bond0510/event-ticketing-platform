@@ -5,18 +5,20 @@ import com.ticketing.dto.SeatHoldRequest;
 import com.ticketing.dto.SeatLayoutResponse;
 import com.ticketing.exception.EventNotFoundException;
 import com.ticketing.exception.SeatAlreadyBookedException;
-import com.ticketing.model.Seat;
 import com.ticketing.model.SeatHold;
-import com.ticketing.model.User;
 import com.ticketing.model.enums.SeatCategory;
 import com.ticketing.model.enums.SeatStatus;
+import com.ticketing.security.JwtAuthenticationFilter;
+import com.ticketing.security.JwtTokenProvider;
 import com.ticketing.service.SeatHoldService;
 import com.ticketing.service.SeatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -32,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(SeatController.class)
+@Import({com.ticketing.security.SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenProvider.class})
 class SeatControllerTest {
 
     @Autowired
@@ -74,6 +77,7 @@ class SeatControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void holdSeats_success() throws Exception {
         SeatHoldRequest request = new SeatHoldRequest(2L, 1L, Arrays.asList(1L, 2L));
 
@@ -93,6 +97,7 @@ class SeatControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "CUSTOMER")
     void holdSeats_seatAlreadyBooked() throws Exception {
         SeatHoldRequest request = new SeatHoldRequest(2L, 1L, Arrays.asList(1L));
 
@@ -103,5 +108,15 @@ class SeatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void holdSeats_unauthenticated_returns401() throws Exception {
+        SeatHoldRequest request = new SeatHoldRequest(2L, 1L, Arrays.asList(1L, 2L));
+
+        mockMvc.perform(post("/api/seats/hold")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
     }
 }
